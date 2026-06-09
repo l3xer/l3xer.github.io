@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nnamdi Bethel Ebere — Full-Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: #222222;
+    --accent: #00e5a0;
+    --accent2: #0066ff;
+    --accent3: #ff4d1c;
+    --text: #f0f0ee;
+    --muted: #666666;
+    --muted2: #999999;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0, 229, 160, 0.4);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.2s ease;
+  }
+  body:has(a:hover) .cursor { width: 16px; height: 16px; background: var(--accent3); }
+  body:has(a:hover) .cursor-ring { width: 50px; height: 50px; opacity: 0.5; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9990; opacity: 0.4;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted2);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-badge {
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.8rem;
+    text-transform: uppercase;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--border) 20%, var(--border) 80%, transparent);
+  }
+  .hero-grid-line:nth-child(1) { left: 25%; }
+  .hero-grid-line:nth-child(2) { left: 50%; }
+  .hero-grid-line:nth-child(3) { left: 75%; }
+
+  .hero-left {
+    padding: 6rem 4rem;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; z-index: 1;
+  }
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 2rem;
+    color: var(--muted2); font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 2rem; height: 1px; background: var(--accent);
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  h1 .line { display: block; overflow: hidden; }
+  h1 .line span { display: block; animation: slideUp 0.8s cubic-bezier(0.16,1,0.3,1) both; }
+  h1 .line:nth-child(2) span { animation-delay: 0.1s; }
+  h1 .line:nth-child(3) span { animation-delay: 0.2s; }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .name-accent { color: var(--accent); font-style: italic; font-family: 'Instrument Serif', serif; font-weight: 400; }
+  .hero-tagline {
+    margin-top: 2rem; margin-bottom: 3rem;
+    color: var(--muted2); font-size: 0.85rem; line-height: 1.8;
+    max-width: 38ch;
+    animation: fadeIn 1s 0.5s both;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeIn 1s 0.7s both; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent); color: var(--bg);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.75rem;
+    letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+    padding: 0.9rem 2rem;
+    transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--bg); transform: translateX(-101%); transition: transform 0.3s ease;
+  }
+  .btn-primary:hover { color: var(--accent); }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1px solid var(--border); color: var(--muted2);
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+    padding: 0.9rem 2rem;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-right {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4rem 2rem;
+    overflow: hidden;
+  }
+  .hero-visual {
+    position: relative; width: 100%; max-width: 420px;
+    animation: fadeIn 1.2s 0.3s both;
+  }
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    font-size: 0.72rem;
+    line-height: 2;
+  }
+  .code-block::before {
+    content: '● ● ●'; position: absolute; top: 0.75rem; left: 1rem;
+    color: var(--muted); font-size: 0.5rem; letter-spacing: 0.3em;
+  }
+  .code-tag { color: var(--accent2); }
+  .code-key { color: var(--accent); }
+  .code-val { color: #ffb347; }
+  .code-str { color: #c3e88d; }
+  .code-comment { color: var(--muted); font-style: italic; }
+  .code-cursor {
+    display: inline-block; width: 8px; height: 1em;
+    background: var(--accent); vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .floating-badge {
+    position: absolute;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.7rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .floating-badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); } }
+  .badge-1 { top: 2rem; right: -1rem; }
+  .badge-2 { bottom: 3rem; left: -2rem; }
+
+  /* STATS BAND */
+  .stats-band {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+  }
+  .stat-item {
+    padding: 2.5rem 3rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    height: 2px; width: 0; background: var(--accent);
+    transition: width 0.5s ease; transition-delay: var(--delay, 0s);
+  }
+  .stat-item:hover::after { width: 100%; }
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--text); letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .stat-number sup { font-size: 1rem; color: var(--accent); }
+  .stat-label { color: var(--muted2); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.5rem; }
+
+  /* SECTIONS */
+  section { padding: 7rem 4rem; position: relative; }
+  section + section { border-top: 1px solid var(--border); }
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 4rem;
+  }
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1;
+  }
+  .section-count { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.1em; }
+
+  /* SKILLS */
+  #skills { background: var(--bg); }
+  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); }
+  .skill-category {
+    background: var(--bg);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .skill-category:hover { background: var(--surface); }
+  .skill-category::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gradient, linear-gradient(to right, var(--accent), var(--accent2)));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .skill-category:hover::before { transform: scaleX(1); }
+  .skill-cat-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+  .skill-cat-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--text); margin-bottom: 1.5rem;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .skill-tag {
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    font-size: 0.65rem; letter-spacing: 0.05em;
+    padding: 0.3rem 0.7rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .skill-category:hover .skill-tag { border-color: rgba(0,229,160,0.3); color: var(--text); }
+  .skill-tag.highlight { border-color: var(--accent); color: var(--accent); background: rgba(0,229,160,0.05); }
+
+  /* EXPERIENCE */
+  #experience { background: var(--surface); }
+  .timeline { position: relative; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .timeline-item {
+    padding-left: 3rem; margin-bottom: 4rem; position: relative;
+  }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -4px; top: 0.4rem;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--muted);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .timeline-item:hover::before { border-color: var(--accent); background: var(--accent); }
+  .timeline-date {
+    font-size: 0.65rem; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .timeline-role {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1.1rem; letter-spacing: -0.01em;
+    margin-bottom: 0.25rem;
+  }
+  .timeline-company {
+    color: var(--muted2); font-size: 0.75rem; letter-spacing: 0.05em;
+    margin-bottom: 1.25rem;
+  }
+  .timeline-items { list-style: none; }
+  .timeline-items li {
+    color: var(--muted2); font-size: 0.78rem; line-height: 1.8;
+    padding-left: 1rem; position: relative; margin-bottom: 0.4rem;
+  }
+  .timeline-items li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--accent); font-size: 0.65rem;
+  }
+  .timeline-badge {
+    display: inline-block;
+    border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.6rem;
+    padding: 0.2rem 0.6rem; margin-top: 1rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .award-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.3);
+    color: var(--accent); font-size: 0.65rem;
+    padding: 0.4rem 0.9rem; margin-top: 1rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* PROJECTS */
+  #projects { background: var(--bg); }
+  .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); }
+  .project-card {
+    background: var(--bg);
+    padding: 3rem;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+  .project-card:hover { background: var(--surface); }
+  .project-card::after {
+    content: '↗'; position: absolute; top: 2rem; right: 2rem;
+    font-size: 1.2rem; color: var(--muted);
+    transition: color 0.2s, transform 0.2s;
+  }
+  .project-card:hover::after { color: var(--accent); transform: translate(3px, -3px); }
+  .project-type {
+    font-size: 0.6rem; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .project-name {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1.3rem; letter-spacing: -0.02em;
+    margin-bottom: 1rem; line-height: 1.2;
+  }
+  .project-desc { color: var(--muted2); font-size: 0.78rem; line-height: 1.9; margin-bottom: 1.5rem; }
+  .project-tech { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tech-tag {
+    font-size: 0.6rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+    border: 1px solid var(--border); padding: 0.2rem 0.6rem;
+  }
+  .project-card.featured { grid-column: span 2; }
+  .project-card.featured .project-name { font-size: 1.8rem; }
+  .featured-bar {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent); color: var(--bg);
+    font-size: 0.6rem; font-family: 'Syne', sans-serif; font-weight: 700;
+    padding: 0.2rem 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  /* EDUCATION & CERTS */
+  #education { background: var(--surface); }
+  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .edu-card {
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+  }
+  .edu-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 0; background: var(--accent);
+    transition: height 0.4s ease;
+  }
+  .edu-card:hover::before { height: 100%; }
+  .edu-degree {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; margin-bottom: 0.5rem;
+  }
+  .edu-school { color: var(--accent); font-size: 0.75rem; margin-bottom: 0.3rem; }
+  .edu-year { color: var(--muted2); font-size: 0.7rem; letter-spacing: 0.08em; }
+  .certs-list { list-style: none; margin-top: 2rem; }
+  .cert-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cert-item:last-child { border-bottom: none; }
+  .cert-num {
+    font-size: 0.6rem; color: var(--muted); min-width: 2rem;
+    padding-top: 0.15rem;
+  }
+  .cert-name { color: var(--muted2); font-size: 0.75rem; line-height: 1.6; }
+  .cert-name strong { color: var(--text); display: block; }
+
+  /* CONTACT */
+  #contact {
+    background: var(--bg);
+    text-align: center;
+    padding: 10rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  #contact::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,160,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #contact h2 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.9; margin-bottom: 2rem;
+  }
+  .contact-sub { color: var(--muted2); font-size: 0.85rem; margin-bottom: 3rem; max-width: 40ch; margin-left: auto; margin-right: auto; }
+  .contact-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1px solid var(--border); color: var(--muted2);
+    font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+    padding: 1rem 2rem;
+    transition: all 0.2s;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+  .contact-link .icon { font-size: 1rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface);
+  }
+  .footer-text { color: var(--muted); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .footer-mark { color: var(--accent); }
+
+  /* SCROLL INDICATOR */
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 2px; background: var(--accent);
+    transform-origin: left; transform: scaleX(0);
+    z-index: 200; transition: transform 0.1s;
+  }
+
+  /* ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1.25rem 2rem; }
+    .nav-links, .nav-badge { display: none; }
+    #hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 4rem 2rem; }
+    .hero-right { display: none; }
+    .stats-band { grid-template-columns: 1fr 1fr; }
+    .stat-item:nth-child(2) { border-right: none; }
+    section { padding: 5rem 2rem; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .project-card.featured { grid-column: span 1; }
+    .edu-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .section-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    footer { padding: 1.5rem 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">NBE<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <span class="nav-badge">Open to Work</span>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+
+  <div class="hero-left">
+    <div class="hero-eyebrow">Backend-Heavy Full-Stack Developer</div>
+    <h1>
+      <span class="line"><span>Nnamdi</span></span>
+      <span class="line"><span class="name-accent">Bethel</span></span>
+      <span class="line"><span>Ebere</span></span>
+    </h1>
+    <p class="hero-tagline">
+      Building robust APIs, payment systems, and secure web architecture since 2019.
+      Certified Data Protection Officer. Based in Abuja, Nigeria.
+    </p>
+    <div class="hero-cta">
+      <a href="#experience" class="btn-primary"><span>View Experience</span> <span>→</span></a>
+      <a href="#contact" class="btn-secondary">Get in Touch</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="floating-badge badge-1">
+        <span class="dot"></span>
+        <span>Certified DPO — UK</span>
+      </div>
+      <div class="code-block">
+        <br>
+        <span class="code-tag">const</span> <span class="code-key">developer</span> = {<br>
+        &nbsp;&nbsp;<span class="code-key">name</span>: <span class="code-str">"Nnamdi B. Ebere"</span>,<br>
+        &nbsp;&nbsp;<span class="code-key">role</span>: <span class="code-str">"Full-Stack Dev"</span>,<br>
+        &nbsp;&nbsp;<span class="code-key">stack</span>: [<span class="code-str">"PHP"</span>, <span class="code-str">"Laravel"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"MySQL"</span>, <span class="code-str">"Redis"</span>],<br>
+        &nbsp;&nbsp;<span class="code-key">specialty</span>: <span class="code-str">"APIs &amp; Security"</span>,<br>
+        &nbsp;&nbsp;<span class="code-key">certs</span>: [<span class="code-str">"DPO"</span>, <span class="code-str">"CISSP"</span>],<br>
+        &nbsp;&nbsp;<span class="code-key">available</span>: <span class="code-val">true</span>,<br>
+        };<span class="code-cursor"></span>
+      </div>
+      <div class="floating-badge badge-2">
+        <span class="dot"></span>
+        <span>6+ yrs experience</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<div class="stats-band">
+  <div class="stat-item" style="--delay: 0s">
+    <div class="stat-number">6<sup>+</sup></div>
+    <div class="stat-label">Years Experience</div>
+  </div>
+  <div class="stat-item" style="--delay: 0.1s">
+    <div class="stat-number">8<sup>+</sup></div>
+    <div class="stat-label">Companies Served</div>
+  </div>
+  <div class="stat-item" style="--delay: 0.2s">
+    <div class="stat-number">4<sup>+</sup></div>
+    <div class="stat-label">Custom Frameworks</div>
+  </div>
+  <div class="stat-item" style="--delay: 0.3s">
+    <div class="stat-number">7<sup>+</sup></div>
+    <div class="stat-label">Certifications</div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Technical Stack</div>
+      <h2>Core Skills</h2>
+    </div>
+    <span class="section-count">04 Categories</span>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-category reveal" style="--gradient: linear-gradient(to right, #00e5a0, #0066ff)">
+      <div class="skill-cat-icon">⚙️</div>
+      <div class="skill-cat-name">Backend & Databases</div>
+      <div class="skill-tags">
+        <span class="skill-tag highlight">PHP (OOP)</span>
+        <span class="skill-tag highlight">Laravel</span>
+        <span class="skill-tag highlight">Custom MVC</span>
+        <span class="skill-tag highlight">RESTful APIs</span>
+        <span class="skill-tag">MySQL / MariaDB</span>
+        <span class="skill-tag">T-SQL</span>
+        <span class="skill-tag highlight">Redis</span>
+        <span class="skill-tag">USSD Frameworks</span>
+        <span class="skill-tag">LAMP / WAMP</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal reveal-delay-1" style="--gradient: linear-gradient(to right, #0066ff, #a78bfa)">
+      <div class="skill-cat-icon">🖥️</div>
+      <div class="skill-cat-name">Frontend & Mobile</div>
+      <div class="skill-tags">
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">TypeScript</span>
+        <span class="skill-tag">HTML5 / CSS3</span>
+        <span class="skill-tag">React Native</span>
+        <span class="skill-tag">WebView</span>
+        <span class="skill-tag">Responsive Design</span>
+        <span class="skill-tag">Git / VCS</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal reveal-delay-2" style="--gradient: linear-gradient(to right, #ff4d1c, #ffb347)">
+      <div class="skill-cat-icon">🔒</div>
+      <div class="skill-cat-name">Security & DevOps</div>
+      <div class="skill-tags">
+        <span class="skill-tag highlight">Secure Coding</span>
+        <span class="skill-tag highlight">Penetration Testing</span>
+        <span class="skill-tag">JWT / Auth0</span>
+        <span class="skill-tag">OAuth 2.0</span>
+        <span class="skill-tag">Encryption Workflows</span>
+        <span class="skill-tag">Vulnerability Patching</span>
+        <span class="skill-tag">Code Security Analysis</span>
+      </div>
+    </div>
+
+    <div class="skill-category reveal reveal-delay-3" style="--gradient: linear-gradient(to right, #a78bfa, #00e5a0)">
+      <div class="skill-cat-icon">📋</div>
+      <div class="skill-cat-name">Professional</div>
+      <div class="skill-tags">
+        <span class="skill-tag highlight">Data Protection (DPO)</span>
+        <span class="skill-tag">System Analysis</span>
+        <span class="skill-tag">API Design & Versioning</span>
+        <span class="skill-tag">Project Consultation</span>
+        <span class="skill-tag">Agile Methodologies</span>
+        <span class="skill-tag">Stakeholder Management</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Career History</div>
+      <h2>Experience</h2>
+    </div>
+    <span class="section-count">05 Roles</span>
+  </div>
+
+  <div class="timeline">
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">Jan 2025 — Present</div>
+      <div class="timeline-role">Senior Software Developer</div>
+      <div class="timeline-company">MSHELHOMES LTD</div>
+      <ul class="timeline-items">
+        <li>Key developer for core business systems including Estate Management System, ERP, and HRMS platforms.</li>
+        <li>Engineered and maintain the public-facing Property Listing portal.</li>
+        <li>Developed a real-time Livechat System, Notification Microservice, and customer support Ticketing System.</li>
+      </ul>
+      <span class="timeline-badge">Real Estate Tech</span>
+    </div>
+
+    <div class="timeline-item reveal reveal-delay-1">
+      <div class="timeline-date">Mar 2022 — Jan 2025</div>
+      <div class="timeline-role">CISO & Senior Software Developer</div>
+      <div class="timeline-company">NETAPPS TECHNOLOGIES LTD</div>
+      <ul class="timeline-items">
+        <li>Led security for an all-in-one bills payment solution — penetration testing, vulnerability patching, secure coding, and encryption workflows for sensitive financial data.</li>
+        <li>Built the platform on a custom, high-performance PHP MVC framework of my own design.</li>
+        <li>Architected and secured a proprietary payment gateway ensuring full compliance and transaction integrity.</li>
+      </ul>
+      <span class="timeline-badge">Fintech · Security</span>
+    </div>
+
+    <div class="timeline-item reveal reveal-delay-2">
+      <div class="timeline-date">Aug 2020 — Mar 2022</div>
+      <div class="timeline-role">Senior Software Developer</div>
+      <div class="timeline-company">SYSNET SOFTWARE SOLUTIONS LIMITED</div>
+      <ul class="timeline-items">
+        <li>Lead consultant for Federal Mortgage Bank of Nigeria (FMBN) — oversaw automation of core business processes and guided Core Banking Solution development, earning a formal letter of commendation.</li>
+        <li>Built a full-featured real-time chat CRM with installable JS widget, agent console, and ticketing system.</li>
+        <li>Developed a Document Management System with access permissions and maker-checker workflow.</li>
+        <li>Engineered a dynamic USSD framework using PHP and Redis extending marketplace reach to feature phones.</li>
+      </ul>
+      <div class="award-badge">🏆 Commended by FMBN Management, April 2022</div>
+    </div>
+
+    <div class="timeline-item reveal reveal-delay-3">
+      <div class="timeline-date">Dec 2020 — Dec 2021</div>
+      <div class="timeline-role">IT Consultant & Web Administrator</div>
+      <div class="timeline-company">LEADERSHIP EDUCATION MISSION FOR AFRICA (LEMA) — Remote</div>
+      <ul class="timeline-items">
+        <li>Rebuilt and managed official websites for LEMA Institute and LEMA Seminary.</li>
+        <li>Implemented course registration and management features.</li>
+      </ul>
+      <span class="timeline-badge">Remote · Education</span>
+    </div>
+
+    <div class="timeline-item reveal reveal-delay-4">
+      <div class="timeline-date">Jul 2019 — Dec 2019</div>
+      <div class="timeline-role">Software Developer</div>
+      <div class="timeline-company">BOOKTECH NIGERIA LTD</div>
+      <ul class="timeline-items">
+        <li>Developed a student clock-in system integrating hardware barcode scanner for attendance tracking on local network.</li>
+        <li>Built backend and frontend for doquicktravel.com, an online bus booking platform with companion Android app (React Native WebView).</li>
+      </ul>
+      <span class="timeline-badge">Transport Tech</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Independent Work</div>
+      <h2>Projects &<br>Frameworks</h2>
+    </div>
+    <span class="section-count">04 Projects</span>
+  </div>
+
+  <div class="projects-grid">
+
+    <div class="project-card featured reveal">
+      <div class="featured-bar">★ Flagship Project</div>
+      <div class="project-type">Custom Framework · Fintech</div>
+      <div class="project-name">PHP MVC Framework</div>
+      <div class="project-desc">
+        Architected a dynamic, lightweight MVC framework in vanilla PHP — the backbone powering the NETAPPS Marketplace bills payment solution. Designed for streamlined collaboration across developers of varying skill levels, with a focus on performance, security, and maintainability.
+      </div>
+      <div class="project-tech">
+        <span class="tech-tag">PHP</span>
+        <span class="tech-tag">MVC Pattern</span>
+        <span class="tech-tag">OOP</span>
+        <span class="tech-tag">Custom Routing</span>
+        <span class="tech-tag">Middleware</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-type">API Framework</div>
+      <div class="project-name">PHP RESTful API Framework</div>
+      <div class="project-desc">
+        A reusable, security-first framework for building scalable RESTful APIs with standardized response handling, authentication middleware, and versioning support.
+      </div>
+      <div class="project-tech">
+        <span class="tech-tag">PHP</span>
+        <span class="tech-tag">REST</span>
+        <span class="tech-tag">JWT Auth</span>
+        <span class="tech-tag">API Versioning</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-type">Telecom · USSD</div>
+      <div class="project-name">Multi-Provider USSD Framework</div>
+      <div class="project-desc">
+        A robust USSD framework configurable for multiple hosting providers including NanoBox, Africa's Talking, and Bare Metal — enabling feature-phone users to access digital services.
+      </div>
+      <div class="project-tech">
+        <span class="tech-tag">PHP</span>
+        <span class="tech-tag">Redis</span>
+        <span class="tech-tag">Africa's Talking</span>
+        <span class="tech-tag">NanoBox</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Qualifications</div>
+      <h2>Education &<br>Certifications</h2>
+    </div>
+    <span class="section-count">07 Certs</span>
+  </div>
+
+  <div class="edu-grid">
+    <div>
+      <div class="edu-card reveal">
+        <div class="edu-degree">B.Tech, Computer Science</div>
+        <div class="edu-degree" style="font-weight:400; font-family:'DM Mono'; font-size:0.8rem; color:var(--muted2); margin-bottom:0.75rem">Second Class Honours, Upper Division</div>
+        <div class="edu-school">Federal University of Technology, Owerri</div>
+        <div class="edu-year">2014 — 2019</div>
+      </div>
+      <br>
+      <div class="award-badge reveal">🏆 Letter of Commendation — Federal Mortgage Bank of Nigeria, April 2022</div>
+      <br>
+      <div style="border: 1px solid var(--border); padding: 1.5rem; margin-top:1rem" class="reveal">
+        <div class="section-label" style="margin-bottom:0.75rem">National Service</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem">Certificate of National Service</div>
+        <div style="color:var(--muted2); font-size:0.75rem; margin-top:0.25rem">National Youth Service Corps (NYSC) — March 2021</div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-1">
+      <div class="section-label" style="margin-bottom:1rem">Professional Certifications</div>
+      <ul class="certs-list">
+        <li class="cert-item">
+          <span class="cert-num">01</span>
+          <span class="cert-name"><strong>Certified Data Protection Officer (DPO)</strong>Data Protection & Privacy Academy, UK — 2022</span>
+        </li>
+        <li class="cert-item">
+          <span class="cert-num">02</span>
+          <span class="cert-name"><strong>Diploma in CISSP</strong>Alison — Certified Information Systems Security Professional</span>
+        </li>
+        <li class="cert-item">
+          <span class="cert-num">03</span>
+          <span class="cert-name"><strong>Secure Coding — Secure Application Development</strong>Udemy — 2022</span>
+        </li>
+        <li class="cert-item">
+          <span class="cert-num">04</span>
+          <span class="cert-name"><strong>Diploma in Ethical Hacking</strong>Alison — 2022</span>
+        </li>
+        <li class="cert-item">
+          <span class="cert-num">05</span>
+          <span class="cert-name"><strong>Information and Card Security</strong>GxTi — Fundamental Course, 2022</span>
+        </li>
+        <li class="cert-item">
+          <span class="cert-num">06</span>
+          <span class="cert-name"><strong>Diploma in Databases and T-SQL</strong>Alison — 2020</span>
+        </li>
+        <li class="cert-item">
+          <span class="cert-num">07</span>
+          <span class="cert-name"><strong>Diploma in Web Application Development</strong>NETAPPS Technologies Ltd. — 2020</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-label" style="margin-bottom:1.5rem">Available for opportunities</div>
+    <h2>Let's Build<br><span class="name-accent">Together</span></h2>
+    <p class="contact-sub">Open to senior backend roles, consulting engagements, and technical security advisory.</p>
+    <div class="contact-links">
+      <a href="mailto:eberennamdib@gmail.com" class="contact-link">
+        <span class="icon">✉</span> eberennamdib@gmail.com
+      </a>
+      <a href="tel:+2347034477723" class="contact-link">
+        <span class="icon">📞</span> +234 703 447 7723
+      </a>
+      <a href="https://linkedin.com/in/lex3r" target="_blank" class="contact-link">
+        <span class="icon">in</span> linkedin.com/in/lex3r
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-text">Nnamdi Bethel Ebere <span class="footer-mark">©</span> 2025 — Abuja, Nigeria</span>
+  <span class="footer-text">Designed from CV · Full-Stack Dev <span class="footer-mark">&</span> Certified DPO</span>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Scroll progress
+  const bar = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    const p = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+    bar.style.transform = `scaleX(${p})`;
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
